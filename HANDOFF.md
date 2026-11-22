@@ -239,6 +239,11 @@ Her idea, from her regulation "ПРОМПТ - анимированный сай�
 - **Pins:** `tools/make_pins.py christmas pins/christmas` (after `build_site.py build/site-win`) renders 5 pins 1000×1500 with `tools/render_pins.js` and writes `pins/christmas/pins.json` (title, description, alt, link with `utm_source=pinterest&utm_medium=social&utm_campaign=christmas-<pin>`, board). Boards: **Christmas Trivia Questions** (pins 1, 2, 4) and **Christmas Party Games for Work** (3, 5). Pin 1 (free printable) published Nov 17; scheduled at 12:00: pin 2 teaser Nov 19, pin 3 game Nov 21, pin 4 categories Nov 24, pin 5 host guide Nov 26. On every pin: topics (Рождество / Игры для вечеринок / Christmas Party / Игры на рождество), alt text, "Show similar products" off, comments on, not marked AI.
 - Next seasons: same script for other games (needs their own pin texts in `pins()`), pins 6–8 weeks before the holiday.
 
+## Home page layout tweaks (November 21, 2026, published: game-nights e23ed47)
+
+- Her requests, in one publish: (1) **header no longer over the video**: in banner mode the site header is a normal bar above, and the season video sits in a **framed banner** (`.trailer.banner` in `tools/trailer.py`: same width as the grid, rounded 24 px corners, thin border, shadow; height `clamp(320px,48vh,540px)`, phones `clamp(300px,50vh,420px)`). (2) **page width at least 90%**: `--wrap:max(1200px,calc(90vw + 40px))` in `build_home.py` (content 90% of the window: 1296 px at 1440, 1728 at 1920; phones unchanged). (3) **lime accent replaced by warm gold**: `HUB['ember']` `#cbff38` → `#f2bd4b` (Write to Victoria, logo dot, Custom games box, step 01, links, focus ring). I told her I prefer the framed banner to the full-bleed one for a multi-game catalog; she agreed.
+- Only index.html, privacy and 404 were republished; game pages differed only by build date. First tiles still on the first screen (1440×900: 575 px; phone: 615 px). Live check 47 URLs OK.
+
 ## Analytics notes (November 16, 2026)
 
 - Nov 14–16: 14 users (10 new); about 8 real (Canada, avg ~4.7 min; Regina is mostly her and my checks), US ones are bots; 11 play_click, 3 game_start (one was my live e2e run on Nov 14), 8 referral sessions from nightoffrights.monster with ~3 min engagement; no organic search yet.

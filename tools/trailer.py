@@ -84,8 +84,13 @@ body:has(.trailer) .site-head{position:absolute;top:0;left:0;right:0;z-index:5;b
 body:has(.trailer) .site-nav a:not(.cta){background:rgba(12,12,14,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .trailer__sticky{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;--tr-pad:max(clamp(16px,4vw,56px),calc((100% - 1200px) / 2 + 20px));
  background:radial-gradient(70% 60% at 78% 62%,rgba(var(--tr-glow),.20),transparent 70%),radial-gradient(60% 50% at 10% 10%,rgba(var(--tr-glow2),.12),transparent 70%),var(--tr-night)}
-.trailer.banner{height:auto}
-.trailer.banner .trailer__sticky{position:relative;height:clamp(360px,54vh,600px)}
+.trailer.banner{height:auto;background:transparent;max-width:var(--wrap,1200px);margin:16px auto 0;padding-inline:20px}
+body:has(.trailer.banner) .site-head{position:relative;background:transparent;border-bottom-color:#1c1c22}
+body:has(.trailer.banner) .site-nav a:not(.cta){background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.trailer.banner .trailer__sticky{position:relative;height:clamp(320px,48vh,540px);border-radius:24px;border:1px solid #26262c;--tr-pad:clamp(22px,4vw,56px);
+ box-shadow:0 24px 60px rgba(0,0,0,.45),0 0 0 1px rgba(var(--tr-glow),.10)}
+.trailer.banner .trailer__fade{background:linear-gradient(to bottom,transparent 55%,rgba(12,12,14,.6) 100%)}
+@media (max-width:640px){.trailer.banner{margin-top:12px}.trailer.banner .trailer__sticky{border-radius:18px;height:clamp(300px,50vh,420px)}}
 .trailer.banner .trailer__orbit{display:none}
 .trailer.banner .trailer__hero{padding-bottom:clamp(22px,4vh,40px)}
 .trailer.banner .trailer__art{top:clamp(64px,10vh,96px);width:min(24vw,30vh,320px)}

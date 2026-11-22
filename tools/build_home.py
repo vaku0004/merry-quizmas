@@ -12,9 +12,9 @@ import share as SH
 import trailer as TR
 
 e = lambda s: html.escape(s, quote=True)
-# night = page ground, dusk = boxes, line = borders, bone = text, ash = muted text, ember = accent (lime). The share menu uses these too.
+# night = page ground, dusk = boxes, line = borders, bone = text, ash = muted text, ember = accent (warm gold since Nov 21, was lime #cbff38; her request). The share menu uses these too.
 HUB = dict(night="#0c0c0e", dusk="#1b1b20", line="#27272e", line2="#3a3a44", bone="#ffffff", ash="#9898a4", dim="#2c2c34",
-           ember="#cbff38", coral="#f45837", cyan="#25d5f2")
+           ember="#f2bd4b", coral="#f45837", cyan="#25d5f2")
 # The site's preview image and icons (tools/make_og.py) keep the original navy palette, so the published images stay as they are.
 OG_HUB = dict(night="#111526", dusk="#1a1f36", cell="#232a47", line="#363f66", bone="#f4efe6", ash="#a9aec8",
               candle="#f0b44c", ember="#ffe2a3", good="#7cc39a", witch="#e77a95")
@@ -78,7 +78,7 @@ FONT_SCALE = {"Bungee": .66, "Limelight": .8, "Righteous": .82, "Eagle Lake": .7
 CSS = """
 :root{color-scheme:dark;--night:%(night)s;--dusk:%(dusk)s;--line:%(line)s;--line2:%(line2)s;--bone:%(bone)s;--ash:%(ash)s;--dim:%(dim)s;
  --ember:%(ember)s;--candle:%(ember)s;--coral:%(coral)s;--cyan:%(cyan)s;
- --f-ui:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--wrap:1200px}
+ --f-ui:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--wrap:max(1200px,calc(90vw + 40px))}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--night);color:var(--bone);font-family:var(--f-ui);font-size:1rem;line-height:1.55;-webkit-font-smoothing:antialiased}
