@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import games as G
 from site_common import URL
 
-PRINTABLE = ["christmas"]          # games that get a PDF; add slugs here (and the link appears on their trivia page)
+PRINTABLE = ["christmas", "newyear"]          # games that get a PDF; add slugs here (and the link appears on their trivia page)
 e = lambda s: html.escape(str(s), quote=True)
 S = os.path.abspath(".")
 
@@ -25,6 +25,18 @@ def qr_svg(url):
     q.save(b, kind="svg", xmldecl=False, svgns=True, scale=1, border=0, dark="#000")
     n = q.symbol_size(scale=1, border=0)[0]
     return re.sub(r'width="\d+" height="\d+"', f'viewBox="0 0 {n} {n}" shape-rendering="crispEdges"', b.getvalue().decode(), count=1)
+
+
+def ink(c, bg="#ffffff", need=4.5):
+    """The game colour, darkened until it reads as text on white paper (contrast 4.5:1 or more)."""
+    def lum(h):
+        r, g, b = (int(h[i:i + 2], 16) / 255 for i in (1, 3, 5))
+        f = lambda v: v / 12.92 if v <= .03928 else ((v + .055) / 1.055) ** 2.4
+        return .2126 * f(r) + .7152 * f(g) + .0722 * f(b)
+    rgb = [int(c[i:i + 2], 16) for i in (1, 3, 5)]
+    while (lum(bg) + .05) / (lum("#%02x%02x%02x" % tuple(rgb)) + .05) < need:
+        rgb = [int(v * .92) for v in rgb]
+    return "#%02x%02x%02x" % tuple(rgb)
 
 
 def pdf_name(g):
@@ -45,6 +57,9 @@ def _font_faces():
 
 def page_html(g, Q):
     th, fam, w = g["theme"], g["display"][0], g["display"][1]
+    from build_home import FONT_SCALE
+    sc = FONT_SCALE.get(fam, 1)          # wide title fonts (Bungee) get smaller sizes
+    line, cat = ink(th["line"]), ink(th["witch"])
     art = G.art(g, g["page_art"].get("trivia-questions", g["icon"]))
     link = f"{URL.replace('https://', '').rstrip('/')}/{g['slug']}"
     href = f"{URL.rstrip('/')}/{g['slug']}/?utm_source=printable&utm_medium=pdf"   # GA shows visits from the PDF
@@ -87,37 +102,37 @@ body{{margin:0;font-family:'Alegreya',Georgia,serif;font-size:11.5pt;line-height
 .cover{{display:flex;gap:22px;align-items:center;border-radius:16px;padding:22px 26px;background:{th['night']};color:{th['bone']};margin-bottom:16px}}
 .cover svg{{width:118px;height:118px;flex:none}}
 .cover .eyebrow{{font-family:'Alegreya Sans',sans-serif;font-weight:800;font-size:8.5pt;letter-spacing:.16em;text-transform:uppercase;color:{th['ash']}}}
-.cover h1{{font-family:'{fam}',serif;font-weight:{w};font-size:40pt;line-height:1;margin:4px 0 6px;color:{th['ember']}}}
+.cover h1{{font-family:'{fam}',serif;font-weight:{w};font-size:{40 * sc:.1f}pt;line-height:1;margin:4px 0 6px;color:{th['ember']}}}
 .cover p{{margin:0;font-size:12pt}}
 .how{{display:flex;gap:16px;margin:0 0 6px;font-family:'Alegreya Sans',sans-serif;font-size:9.8pt;line-height:1.35}}
 .how div{{flex:1;border:1px solid #d9d4c7;border-radius:10px;padding:9px 12px}}
-.how b{{display:block;color:{th['line']};font-size:10.5pt;margin-bottom:2px}}
-h2.round{{font-family:'{fam}',serif;font-weight:{w};font-size:21pt;color:{th['line']};margin:18px 0 4px;border-bottom:2px solid {th['candle']};padding-bottom:2px}}
+.how b{{display:block;color:{line};font-size:10.5pt;margin-bottom:2px}}
+h2.round{{font-family:'{fam}',serif;font-weight:{w};font-size:{21 * sc:.1f}pt;color:{line};margin:18px 0 4px;border-bottom:2px solid {th['candle']};padding-bottom:2px}}
 h2.round span{{font-family:'Alegreya Sans',sans-serif;font-weight:700;font-size:9.5pt;color:#6b6457;margin-left:10px;letter-spacing:.04em}}
 .cat{{break-inside:avoid;margin:10px 0 6px}}
-.cat h3{{font-family:'Alegreya Sans',sans-serif;font-weight:800;font-size:10.5pt;letter-spacing:.1em;text-transform:uppercase;color:{th['witch']};margin:0 0 4px}}
+.cat h3{{font-family:'Alegreya Sans',sans-serif;font-weight:800;font-size:10.5pt;letter-spacing:.1em;text-transform:uppercase;color:{cat};margin:0 0 4px}}
 ol{{list-style:none;margin:0;padding:0}}
 li{{display:flex;gap:8px;padding:3px 0;border-bottom:1px dotted #d9d4c7;break-inside:avoid}}
 li .n{{flex:none;width:20px;font-family:'Alegreya Sans',sans-serif;font-weight:800;color:#8a8273;text-align:right}}
-li .v{{flex:none;width:30px;font-family:'Alegreya Sans',sans-serif;font-weight:700;font-size:9pt;color:{th['line']};padding-top:1.5px}}
+li .v{{flex:none;width:30px;font-family:'Alegreya Sans',sans-serif;font-weight:700;font-size:9pt;color:{line};padding-top:1.5px}}
 .final{{border:1.5px solid {th['candle']};border-radius:10px;padding:10px 14px;margin-top:14px}}
 .final .hint{{margin:0 0 4px;font-family:'Alegreya Sans',sans-serif;font-size:9.5pt;color:#6b6457}}
 .big-q{{margin:0;font-size:12.5pt}}
 .part{{break-before:page}}
-.part h1{{font-family:'{fam}',serif;font-weight:{w};font-size:28pt;color:{th['line']};margin:0 0 2px}}
+.part h1{{font-family:'{fam}',serif;font-weight:{w};font-size:{28 * sc:.1f}pt;color:{line};margin:0 0 2px}}
 .part .sub{{font-family:'Alegreya Sans',sans-serif;font-size:10pt;color:#6b6457;margin:0 0 6px}}
 ol.ans li b{{color:#1d1b1a}}
 ol.ans .note{{display:block;font-size:9.6pt;color:#5d574c;line-height:1.3}}
 .cta{{break-inside:avoid;margin-top:18px;border-radius:14px;padding:16px 20px;background:{th['night']};color:{th['bone']};display:flex;gap:18px;align-items:center}}
 .cta svg{{width:64px;height:64px;flex:none}}
-.cta b{{display:block;font-family:'{fam}',serif;font-weight:{w};font-size:18pt;color:{th['ember']};line-height:1.05}}
+.cta b{{display:block;font-family:'{fam}',serif;font-weight:{w};font-size:{18 * sc:.1f}pt;color:{th['ember']};line-height:1.05}}
 .cta span{{font-family:'Alegreya Sans',sans-serif;font-size:10.5pt}}
 .qr{{flex:none;background:#fff;border-radius:10px;padding:12px 12px 6px;text-align:center;margin-left:auto}}
 .qr svg{{display:block;width:92px;height:92px}}
 .qr small{{display:block;font-family:'Alegreya Sans',sans-serif;font-weight:700;font-size:7pt;color:#3a362f;margin-top:3px;letter-spacing:.03em}}
 .cta .qr svg{{width:84px;height:84px}}
 a{{color:inherit;text-decoration:none}}
-.how a{{font-weight:700;color:{th['line']}}}
+.how a{{font-weight:700;color:{line}}}
 .cta .url{{display:inline-block;margin-top:5px;font-weight:800;font-size:12.5pt;color:{th['candle']}}}
 """
     footer = (f'<div style="width:100%;font-family:Helvetica,Arial,sans-serif;font-size:7.5pt;color:#7a7365;padding:0 0.6in;display:flex;justify-content:space-between">'
