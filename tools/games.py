@@ -152,7 +152,7 @@ DECADES = dict(
 )
 
 TRIVIA = dict(
-    slug="trivia", status="soon", launch=None,
+    slug="trivia", status="scheduled", launch="2026-12-17",   # launched Dec 17, 2026 for National Trivia Day (Jan 4), her decision
     name="Victoria’s Big Brain Battle", short="Big Brain Battle", holiday="Any day", footer_kind="general-knowledge",
     trivia_label="General knowledge questions",
     src="games/trivia/game.html", art_src="games/trivia/art.js", audio="audio/trivia", state_key="bb-state-v1",
