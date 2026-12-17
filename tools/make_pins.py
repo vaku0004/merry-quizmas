@@ -73,6 +73,32 @@ TEXT = {
                    "a one-hour timeline, office questions and prize ideas under $25. The game itself is free to play on a big screen."),
         host_alt="Five steps for hosting a New Year’s trivia party at work: equipment, teams, one hour, office questions, prizes",
         boards=("New Year’s Eve Trivia Questions", "New Year’s Party Games for Work"), cats_fs=38, cats_art=230),
+    "trivia": dict(
+        word="General Knowledge", pdf_h1=100, sub="with answers, for team building, office parties and trivia nights",
+        pdf_desc=("Free printable general knowledge trivia: {n} questions in 10 categories (geography, science, food, animals, history, space and more), "
+                  "an All In final with wagers, a tiebreaker and an answer key with fun facts. Perfect for National Trivia Day (January 4), team building, "
+                  "office parties, classrooms and family game night. Print it, read it aloud, or play it as a game on the big screen."),
+        teaser=["What is the largest ocean", "How many hearts does an octopus", "Which planet is known as the Red Planet"], teaser_pill="Trivia time",
+        teaser_sub="Three questions from our team quiz. Answers are in the free printable.",
+        teaser_title="Can You Answer These General Knowledge Trivia Questions?",
+        teaser_desc=("Test your general knowledge: the biggest ocean, an octopus's hearts and the Red Planet. Get the answers plus 47 more trivia "
+                     "questions in a free printable PDF, perfect for team building, Zoom calls and trivia night."),
+        teaser_alt="Three general knowledge trivia questions on a dark teal card: the largest ocean, an octopus's hearts and the Red Planet",
+        game_h1="Team Trivia Game for Work", game_final="an All In final",
+        game_title="Team Trivia Game for Work: Free Trivia on the Big Screen",
+        game_desc=("{name} is a free general knowledge trivia game for work: 2 to 4 teams, a game-show board, a narrator, "
+                   "surprises like the Wild Card and the Mystery Box, and an All In final with secret wagers. One laptop and a TV, no sign-up. "
+                   "Great for National Trivia Day, team building and hybrid teams on Zoom or Teams."),
+        cats_h1="Trivia Questions &amp; Answers", cats_title="General Knowledge Trivia Questions and Answers in 10 Categories",
+        cats_desc=("General knowledge trivia for adults and teams: planet Earth, science, food and drink, animals, wordplay, history, space, "
+                   "numbers, sports and art and music. 50 questions with answers as a free printable PDF."),
+        cats_alt="List of ten general knowledge trivia categories next to a pink cartoon brain",
+        host_h1="How to Host a Trivia Night at Work", host_final="an All In final",
+        host_title="How to Host a Trivia Night at Work (Step-by-Step)",
+        host_desc=("Planning a team-building event or celebrating National Trivia Day? A simple guide to hosting an office trivia game: equipment, teams, "
+                   "a one-hour timeline, office questions and prize ideas under $25. The game itself is free to play on a big screen."),
+        host_alt="Five steps for hosting a trivia night at work: equipment, teams, one hour, office questions, prizes",
+        boards=("General Knowledge Trivia Questions", "Team Building Games for Work")),
 }
 
 
@@ -143,7 +169,7 @@ def pins(g, Q):
     out.append(dict(
         file="01-free-printable.png",
         html=page(g, (f"""<div class="pill">Free printable PDF</div>
-<h1>{n_q} {e(word)} Trivia Questions</h1>
+<h1 style="--h1:{t.get('pdf_h1', 132)}px">{n_q} {e(word)} Trivia Questions</h1>
 <p class="sub">{e(t['sub'])}</p>
 <div class="grow"><img src="{prev}" style="width:1010px;margin:0 -60px"></div>
 <p class="sub" style="text-align:center;font-family:'Alegreya Sans';font-weight:700;color:inherit;font-size:34px">10 categories · a final with wagers · answer key</p>
@@ -159,7 +185,7 @@ def pins(g, Q):
         file="02-can-you-answer.png",
         html=page(g, (f"""<div class="pill">{e(t['teaser_pill'])}</div>
 <h1>Can you answer these?</h1>
-<p class="sub">Three questions from our holiday quiz. Answers are in the free printable.</p>
+<p class="sub">{e(t.get("teaser_sub", "Three questions from our holiday quiz. Answers are in the free printable."))}</p>
 <div class="grow" style="flex-direction:column;gap:26px;align-items:stretch">{cards}</div>
 <p class="sub" style="text-align:center;margin-bottom:6px">+ {n_q - 3} more questions and an answer key</p>
 {footer("Get the answers", f"{site}/{slug}/")}""",

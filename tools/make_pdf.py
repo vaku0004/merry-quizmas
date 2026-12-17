@@ -12,7 +12,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import games as G
 from site_common import URL
 
-PRINTABLE = ["christmas", "newyear"]          # games that get a PDF; add slugs here (and the link appears on their trivia page)
+PRINTABLE = ["christmas", "newyear", "trivia"]
+WORD = {"trivia": "General Knowledge"}   # the word in "50 … Trivia Questions" when the holiday name does not fit ("Any day")
+word = lambda g: WORD.get(g["slug"], g["holiday"])          # games that get a PDF; add slugs here (and the link appears on their trivia page)
 e = lambda s: html.escape(str(s), quote=True)
 S = os.path.abspath(".")
 
@@ -40,7 +42,7 @@ def ink(c, bg="#ffffff", need=4.5):
 
 
 def pdf_name(g):
-    return f"{g['holiday'].lower().replace('’', '').replace(chr(39), '').replace(' ', '-')}-trivia-questions.pdf"
+    return f"{word(g).lower().replace('’', '').replace(chr(39), '').replace(' ', '-')}-trivia-questions.pdf"
 
 
 def _font_faces():
@@ -139,7 +141,7 @@ a{{color:inherit;text-decoration:none}}
               f'<span>{e(g["name"])} · free to play on the big screen at <b>{e(link)}</b></span>'
               f'<span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>')
     body = f"""<div class="cover">{art}<div><div class="eyebrow">Victoria’s Game Nights · printable quiz</div>
-<h1>{n_q} {e(g['holiday'])} Trivia Questions</h1>
+<h1>{n_q} {e(word(g))} Trivia Questions</h1>
 <p>From {e(g['short'])}, a quiz game for the office: questions by category, a final with wagers, a tiebreaker and an answer key.</p></div>
 <div class="qr">{qr}<small>Scan to play</small></div></div>
 <div class="how"><div><b>Quiz without a screen</b>Read the questions aloud, teams write their answers, check them with the answer key at the end.</div>
@@ -150,7 +152,7 @@ a{{color:inherit;text-decoration:none}}
 <div class="cta">{G.art(g, g['icon'])}<div><b>Play {e(g['short'])} on the big screen</b>
 <span>One laptop, one TV, a narrator who reads every question and a board that keeps the score. Free, no sign-up.</span><br>
 <a class="url" href="{e(href)}">{e(link)}</a></div><div class="qr">{qr}<small>Scan to play</small></div></div></div>"""
-    return f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{n_q} {e(g["holiday"])} Trivia Questions · {e(g["short"])}</title><style>{css}</style></head><body>{body}</body></html>', footer
+    return f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{n_q} {e(word(g))} Trivia Questions · {e(g["short"])}</title><style>{css}</style></head><body>{body}</body></html>', footer
 
 
 PREVIEW_W, PREVIEW_H = 960, 720    # preview picture on the trivia page (two pages fanned out, transparent ground)
