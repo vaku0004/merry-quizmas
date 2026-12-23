@@ -30,14 +30,22 @@ DOWN = ('<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="cur
         '<path d="M12 4v16m0 0l-6-6m6 6l6-6"/></svg>')
 
 
+# Which part of the 16:9 frame the wide banner and the narrow phone banner keep (CSS object-position: computer, phone).
+FOCUS = {"newyear": ("100% 40%", "80% 50%")}
+# Share of the banner's width the title may take on computers (wide display fonts would cover the picture otherwise).
+TITLE_FIT = {"newyear": .60}
+
+
 def video_for(slug, root="."):
-    """The season's video if trailer-video/<slug>.mp4 exists (desktop: every frame a keyframe, for scrubbing;
+    """The season's video if trailer-video/<slug>.mp4 or <slug>-loop.mp4 exists (<slug>.mp4: every frame a keyframe, for
+    scrubbing in the "trailer" mode, not needed for the banner; <slug>-loop.mp4: the banner on computers;
     <slug>-m.mp4: a light looping version for phones; <slug>-poster.jpg: the first frame)."""
-    if not os.path.exists(f"{root}/trailer-video/{slug}.mp4"):
-        return None
     has = lambda n: os.path.exists(f"{root}/trailer-video/{n}")
-    return {"src": f"/assets/trailer/{slug}.mp4", "mobile": f"/assets/trailer/{slug}-m.mp4" if has(f"{slug}-m.mp4") else f"/assets/trailer/{slug}.mp4",
-            "loop": f"/assets/trailer/{slug}-loop.mp4" if has(f"{slug}-loop.mp4") else f"/assets/trailer/{slug}.mp4",
+    if not has(f"{slug}.mp4") and not has(f"{slug}-loop.mp4"):
+        return None
+    pick = lambda *names: next(f"/assets/trailer/{n}" for n in names if has(n))
+    return {"src": pick(f"{slug}.mp4", f"{slug}-loop.mp4"), "mobile": pick(f"{slug}-m.mp4", f"{slug}-loop.mp4", f"{slug}.mp4"),
+            "loop": pick(f"{slug}-loop.mp4", f"{slug}.mp4"),
             "poster": f"/assets/trailer/{slug}-poster.jpg" if has(f"{slug}-poster.jpg") else ""}
 
 
@@ -54,9 +62,11 @@ def trailer(g, new=False, video=None, mode="trailer"):
     label = ("New · " if new else "Now playing · ") + g["holiday"]
     style = (f"--tr-night:{th['night']};--tr-dusk:{th['dusk']};--tr-bone:{th['bone']};--tr-ash:{th['ash']};--tr-ember:{th['ember']};"
              f"--tr-candle:{th['candle']};--tr-glow:{rgb['glow']};--tr-glow2:{rgb['glow2']};--tr-font:{fam};--tr-w:{w}")
+    if video and g["slug"] in FOCUS:
+        style += f";--tr-pos:{FOCUS[g['slug']][0]};--tr-pos-m:{FOCUS[g['slug']][1]}"
     vid = (f'<video class="trailer__video" muted playsinline preload="auto" poster="{video["poster"]}" '
            f'data-src="{video["src"]}" data-src-m="{video["mobile"]}" data-src-loop="{video["loop"]}" aria-hidden="true"></video>') if video else ""
-    html_ = f'''<section class="trailer{' has-video' if video else ''}{' banner' if mode == 'banner' else ''}" style="{style}" aria-labelledby="tr-title">
+    html_ = f'''<section class="trailer{' has-video' if video else ''}{' banner' if mode == 'banner' else ''}" style="{style}" data-fit="{TITLE_FIT.get(g['slug'], 1) if video else 1}" aria-labelledby="tr-title">
 <div class="trailer__sticky">
   {vid}
   <canvas class="trailer__fx" data-fx='{fx}' aria-hidden="true"></canvas>
@@ -95,7 +105,8 @@ body:has(.trailer.banner) .site-nav a:not(.cta){background:none;-webkit-backdrop
 .trailer.banner .trailer__hero{padding-bottom:clamp(22px,4vh,40px)}
 .trailer.banner .trailer__art{top:clamp(64px,10vh,96px);width:min(24vw,30vh,320px)}
 .trailer__fx{position:absolute;inset:0;width:100%;height:100%;display:block}
-.trailer__video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.trailer__video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--tr-pos,50% 50%);display:block}
+@media (max-width:640px){.trailer__video{object-position:var(--tr-pos-m,50% 50%)}}
 .trailer.has-video .trailer__art,.trailer.has-video .trailer__fx{display:none}
 .trailer__art{position:absolute;right:calc(var(--tr-pad) + 2%);top:clamp(72px,11vh,120px);width:min(30vw,44vh,440px);aspect-ratio:1;filter:drop-shadow(0 0 60px rgba(var(--tr-glow),.55));
  transform-origin:50% 50%;will-change:transform}
@@ -147,6 +158,7 @@ JS = """<script>
   title.setAttribute('aria-label', text);
   function fit(){
     var cs = getComputedStyle(hero), avail = hero.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    if (banner && innerWidth > 860) avail = Math.min(avail, hero.clientWidth * (parseFloat(st.getAttribute('data-fit')) || 1));
     if (avail <= 0) return; title.style.fontSize = '100px';
     var cap = banner ? st.querySelector('.trailer__sticky').clientHeight * 0.36 : innerHeight * 0.27;
     var w = title.getBoundingClientRect().width; if (w > 0) title.style.fontSize = Math.min(100 * avail / w, cap) + 'px';

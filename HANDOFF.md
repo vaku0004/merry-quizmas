@@ -250,6 +250,14 @@ Her idea, from her regulation "ПРОМПТ - анимированный сай�
 - Her requests, in one publish: (1) **header no longer over the video**: in banner mode the site header is a normal bar above, and the season video sits in a **framed banner** (`.trailer.banner` in `tools/trailer.py`: same width as the grid, rounded 24 px corners, thin border, shadow; height `clamp(320px,48vh,540px)`, phones `clamp(300px,50vh,420px)`). (2) **page width at least 90%**: `--wrap:max(1200px,calc(90vw + 40px))` in `build_home.py` (content 90% of the window: 1296 px at 1440, 1728 at 1920; phones unchanged). (3) **lime accent replaced by warm gold**: `HUB['ember']` `#cbff38` → `#f2bd4b` (Write to Victoria, logo dot, Custom games box, step 01, links, focus ring). I told her I prefer the framed banner to the full-bleed one for a multi-game catalog; she agreed.
 - Only index.html, privacy and 404 were republished; game pages differed only by build date. First tiles still on the first screen (1440×900: 575 px; phone: 615 px). Live check 47 URLs OK.
 
+## New Year banner (made December 23, 2026; not published yet)
+
+- Video: Envato stock "Fantastic Fireworks in the Sky Over the Night City" (utaem2022, item 7c4260df-46b6-46bf-9fbc-11f9635187aa), licensed to her Envato account on Dec 23 (license e6afedd8-931b-4c76-bcf3-ba2ffd545dc1, default license); the 4K ProRes original is `..\..\MerryQuizmas\video\newyear-fireworks-envato.mov` (329 MB, not in git).
+- Edit: static camera, so the cuts sit in the dark moments between fireworks (2.2-5.55 s and 7.95-13.55 s; the green one is left out), forward only, 8.4 s; blacks crushed and a midnight-blue sky gradient added by screen blending. The loop starts at 9.4 s of the original, on a bright firework, and ends on the frame before it.
+- `trailer-video/newyear-loop.mp4` 2112x640 (1.3 MB): the 16:9 night extended to the left with the same sky and mirrored city lights, so the whole firework stays right of the title; `newyear-m.mp4` 854x480 (0.55 MB) for phones; `newyear-poster.jpg`. Scripts: `games/newyear/banner/` (proxy = original scaled to 1920 wide, `ny-proxy.mp4`; `ny-dark.png` = its frame at 8.0 s).
+- `tools/trailer.py`: `video_for` now works with a `-loop.mp4` alone; `FOCUS` = which part of the frame the banner keeps (computer, phone); `TITLE_FIT` = the share of the banner the title may take on computers (0.60 for the wide Bungee). Christmas is unchanged.
+- It switches on by date: a build made on Dec 26 - Jan 1 (`FEATURE`) shows it and puts Countdown Quiz first. **To publish: rebuild on Dec 26** (or `--today 2026-12-26`).
+
 ## Analytics notes (November 16, 2026)
 
 - Nov 14–16: 14 users (10 new); about 8 real (Canada, avg ~4.7 min; Regina is mostly her and my checks), US ones are bots; 11 play_click, 3 game_start (one was my live e2e run on Nov 14), 8 referral sessions from nightoffrights.monster with ~3 min engagement; no organic search yet.
