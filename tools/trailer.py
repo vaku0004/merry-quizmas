@@ -21,7 +21,7 @@ FX = {
     "movies":     dict(colors=["#f2c14e", "#ffe4a3", "#ffffff"], dir=-1, size=[.8, 2.2], density=.5, speed=[6, 18], sway=10, beam=True),
     "valentines": dict(colors=["#ef7d9a", "#ffd6e0", "#ffffff"], dir=-1, size=[1.2, 3], density=.5, speed=[12, 30], sway=16),
     "stpatricks": dict(colors=["#e8b84a", "#5fbf73", "#ffe7a3"], dir=-1, size=[1.2, 3], density=.5, speed=[12, 30], sway=16),
-    "trivia":     dict(colors=["#ffd23f", "#b48cff", "#ffffff"], dir=-1, size=[1.2, 3], density=.45, speed=[12, 30], sway=14),
+    "trivia":     dict(colors=["#ffd23f", "#b48cff", "#ffffff"], dir=-1, size=[1.2, 3], density=.12, speed=[12, 30], sway=14, bulbs=["255,210,63", "180,140,255"]),
     "decades":    dict(colors=["#ff5aa8", "#3fd5ff", "#ffffff"], dir=-1, size=[1.2, 3], density=.45, speed=[12, 30], sway=14),
 }
 ARROW = ('<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">'
@@ -33,7 +33,10 @@ DOWN = ('<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="cur
 # Which part of the 16:9 frame the wide banner and the narrow phone banner keep (CSS object-position: computer, phone).
 FOCUS = {"newyear": ("100% 40%", "80% 50%")}
 # Share of the banner's width the title may take on computers (wide display fonts would cover the picture otherwise).
-TITLE_FIT = {"newyear": .60}
+TITLE_FIT = {"newyear": .60, "trivia": .60}
+# Eyebrow for the days up to a game's own day, every year: (last day MM-DD, first day MM-DD, text). Picked in the browser by
+# the visitor's date, so it goes away by itself.
+DAY = {"trivia": ("01-04", "12-28", "National Trivia Day · January 4")}
 
 
 def video_for(slug, root="."):
@@ -66,14 +69,16 @@ def trailer(g, new=False, video=None, mode="trailer"):
         style += f";--tr-pos:{FOCUS[g['slug']][0]};--tr-pos-m:{FOCUS[g['slug']][1]}"
     vid = (f'<video class="trailer__video" muted playsinline preload="auto" poster="{video["poster"]}" '
            f'data-src="{video["src"]}" data-src-m="{video["mobile"]}" data-src-loop="{video["loop"]}" aria-hidden="true"></video>') if video else ""
-    html_ = f'''<section class="trailer{' has-video' if video else ''}{' banner' if mode == 'banner' else ''}" style="{style}" data-fit="{TITLE_FIT.get(g['slug'], 1) if video else 1}" aria-labelledby="tr-title">
+    d = DAY.get(g["slug"])
+    day = f' data-day="{d[1]}|{d[0]}|{e(d[2])}"' if d else ""
+    html_ = f'''<section class="trailer{' has-video' if video else ''}{' banner' if mode == 'banner' else ''}{' side-art' if g['slug'] in TITLE_FIT and not video else ''}" style="{style}" data-fit="{TITLE_FIT.get(g['slug'], 1)}" aria-labelledby="tr-title">
 <div class="trailer__sticky">
   {vid}
   <canvas class="trailer__fx" data-fx='{fx}' aria-hidden="true"></canvas>
   <div class="trailer__art" aria-hidden="true">{art}</div>
   <div class="trailer__fade" aria-hidden="true"></div>
   <div class="trailer__hero">
-    <p class="trailer__eyebrow">{e(label)}</p>
+    <p class="trailer__eyebrow"{day}>{e(label)}</p>
     <h2 class="trailer__title" id="tr-title" data-text="{e(title)}">{e(title)}</h2>
     <div class="trailer__cta"><a class="trailer__play" href="/{g['slug']}/" data-play>Play {e(g['short'])} {ARROW}</a>
       <a class="trailer__all" href="#games">All games {DOWN}</a></div>
@@ -104,6 +109,12 @@ body:has(.trailer.banner) .site-nav a:not(.cta){background:none;-webkit-backdrop
 .trailer.banner .trailer__orbit{display:none}
 .trailer.banner .trailer__hero{padding-bottom:clamp(22px,4vh,40px)}
 .trailer.banner .trailer__art{top:clamp(64px,10vh,96px);width:min(24vw,30vh,320px)}
+.trailer.banner.side-art .trailer__art{--a:min(27vw,39vh,400px);width:var(--a);top:calc(50% - var(--a) / 2);right:clamp(28px,6vw,110px);filter:drop-shadow(0 0 46px rgba(var(--tr-night-rgb,8,18,24),.9)) drop-shadow(0 0 70px rgba(var(--tr-glow),.35))}
+.trailer.banner.side-art .trailer__art{z-index:1}.trailer.banner.side-art .trailer__hero{z-index:2}
+.trailer.banner.side-art .trailer__art svg{animation:tr-float 7s ease-in-out infinite}
+@keyframes tr-float{0%,100%{transform:translateY(6px) rotate(-2.5deg)}50%{transform:translateY(-10px) rotate(2.5deg)}}
+@media (max-width:640px){.trailer.banner.side-art .trailer__eyebrow{letter-spacing:.08em;white-space:nowrap}.trailer.banner.side-art .trailer__art{--a:min(50vw,21vh,200px);top:16px;right:calc(50% - var(--a) / 2)}}
+@media (prefers-reduced-motion:reduce){.trailer.banner.side-art .trailer__art svg{animation:none}}
 .trailer__fx{position:absolute;inset:0;width:100%;height:100%;display:block}
 .trailer__video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--tr-pos,50% 50%);display:block}
 @media (max-width:640px){.trailer__video{object-position:var(--tr-pos-m,50% 50%)}}
@@ -152,13 +163,17 @@ JS = """<script>
   var hero = st.querySelector('.trailer__hero'), title = st.querySelector('.trailer__title');
   var orbit = st.querySelector('.trailer__orbit'), items = [].slice.call(orbit.querySelectorAll('.trailer__item'));
   var art = st.querySelector('.trailer__art'), eyebrow = st.querySelector('.trailer__eyebrow'), cta = st.querySelector('.trailer__cta');
+  // the game's own day (National Trivia Day...): shown only around the date
+  var dd = (eyebrow.getAttribute('data-day') || '').split('|');
+  if (dd.length === 3){ var now = new Date(), md = ('0' + (now.getMonth()+1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2);
+    if (dd[0] <= dd[1] ? (md >= dd[0] && md <= dd[1]) : (md >= dd[0] || md <= dd[1])) eyebrow.textContent = dd[2]; }
   // title letters
   var chars = [], text = title.getAttribute('data-text'); title.textContent = '';
   for (var i = 0; i < text.length; i++){ var s = document.createElement('span'); s.className = 'ch'; s.textContent = text[i]; title.appendChild(s); chars.push(s); }
   title.setAttribute('aria-label', text);
   function fit(){
     var cs = getComputedStyle(hero), avail = hero.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    if (banner && innerWidth > 860) avail = Math.min(avail, hero.clientWidth * (parseFloat(st.getAttribute('data-fit')) || 1));
+    if (banner && innerWidth > 640) avail = Math.min(avail, hero.clientWidth * (parseFloat(st.getAttribute('data-fit')) || 1));
     if (avail <= 0) return; title.style.fontSize = '100px';
     var cap = banner ? st.querySelector('.trailer__sticky').clientHeight * 0.36 : innerHeight * 0.27;
     var w = title.getBoundingClientRect().width; if (w > 0) title.style.fontSize = Math.min(100 * avail / w, cap) + 'px';
@@ -202,9 +217,23 @@ JS = """<script>
     p.v = rnd(fx.speed[0], fx.speed[1]); p.ph = rnd(0, 6.28); p.c = fx.colors[(Math.random()*fx.colors.length)|0]; p.a = rnd(.35, .95); p.rot = rnd(0, 6.28); return p; }
   function size(){ dpr = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W*dpr; cv.height = H*dpr;
     ctx.setTransform(dpr,0,0,dpr,0,0); var want = Math.round(W*H/10000*fx.density); while (parts.length < want) parts.push(spawn({}, true)); parts.length = want; }
+  // game-show wall of light bulbs behind the art: slow waves of light, fading out towards the title
+  var glow = (fx.bulbs || []).map(function(c){ var g = document.createElement('canvas'); g.width = g.height = 64; var x = g.getContext('2d'), r = x.createRadialGradient(32,32,0,32,32,32);
+    r.addColorStop(0,'rgba(255,255,255,1)'); r.addColorStop(.12,'rgba(' + c + ',1)'); r.addColorStop(.3,'rgba(' + c + ',.38)'); r.addColorStop(1,'rgba(' + c + ',0)');
+    x.fillStyle = r; x.fillRect(0,0,64,64); return g; });
+  function bulbs(t){
+    var step = W > 700 ? 34 : 26, s = t/1000, cols = Math.ceil(W/step), rows = Math.ceil(H/step), wide = innerWidth > 640;
+    for (var i = 0; i <= cols; i++) for (var j = 0; j <= rows; j++){
+      var x = W - (i + .5)*step, y = (j + .5)*step;
+      var f = wide ? smooth(range(x/W, .46, .86)) : smooth(1 - range(y/H, .30, .62)); if (f <= 0) continue;
+      var w = Math.sin(i*.55 + s*.9) + Math.sin(j*.7 - s*.7 + i*.18) + Math.sin((i + j)*.33 + s*.45);
+      var k = clamp((w + 1.1)/3.4); k = .1 + .9*Math.pow(k, 1.5); var z = step*(.62 + 1.25*k);
+      ctx.globalAlpha = f*(.24 + .76*k); ctx.drawImage(glow[(i*7 + j*11) % 9 === 0 && glow[1] ? 1 : 0], x - z/2, y - z/2, z, z); }
+    ctx.globalAlpha = 1;
+  }
   var visible = true, last = 0;
   function draw(t){
-    var dt = Math.min(.05, (t - last)/1000 || 0); last = t; ctx.clearRect(0,0,W,H);
+    var dt = Math.min(.05, (t - last)/1000 || 0); last = t; ctx.clearRect(0,0,W,H); if (glow.length) bulbs(t);
     if (fx.beam){ var gr = ctx.createLinearGradient(W*.85, 0, W*.35, H); gr.addColorStop(0,'rgba(255,228,163,.16)'); gr.addColorStop(1,'rgba(255,228,163,0)');
       ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(W*.9, 0); ctx.lineTo(W*.2, H); ctx.lineTo(W*.6, H); ctx.lineTo(W*.98, 0); ctx.fill(); }
     for (var i = 0; i < parts.length; i++){ var p = parts[i];

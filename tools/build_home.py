@@ -36,7 +36,8 @@ TRAILER = __import__('os').environ.get('GN_TRAILER', '1') != '0'
 # "trailer" (pinned, scroll-scrubbed) or "banner" (video on the top half of the screen, the games right under it)
 TRAILER_MODE = __import__('os').environ.get('GN_TRAILER_MODE', 'banner')   # her choice, Nov 14
 # The game in season goes first, MM-DD to MM-DD (may wrap the year end).
-FEATURE = {"halloween": ("10-01", "10-31"), "christmas": ("11-01", "12-25"), "newyear": ("12-26", "01-01"),
+FEATURE = {"halloween": ("10-01", "10-31"), "christmas": ("11-01", "12-25"), "newyear": ("12-26", "12-31"),
+           "trivia": ("01-01", "01-19"),            # National Trivia Day is January 4; until Valentine's
            "valentines": ("01-20", "02-14"), "stpatricks": ("02-10", "03-17")}
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 HEART = ('<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 56 C14 43 6 33 6 22 C6 13 13 7 21 7 C26 7 30 10 32 14 '

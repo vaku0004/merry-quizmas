@@ -258,6 +258,12 @@ Her idea, from her regulation "ПРОМПТ - анимированный сай�
 - `tools/trailer.py`: `video_for` now works with a `-loop.mp4` alone; `FOCUS` = which part of the frame the banner keeps (computer, phone); `TITLE_FIT` = the share of the banner the title may take on computers (0.60 for the wide Bungee). Christmas is unchanged.
 - It switches on by date: a build made on Dec 26 - Jan 1 (`FEATURE`) shows it and puts Countdown Quiz first. Published on Dec 26 (index.html, the three newyear video files and the home lastmod only). **Next: rebuild on January 2**, or the New Year banner stays up: from Jan 2 to Jan 19 `FEATURE` has no season (offered: Big Brain Battle as the banner then, National Trivia Day is January 4); Valentine's starts January 20.
 
+## Big Brain Battle banner (made January 1, 2027)
+
+- No video: drawn by `tools/trailer.py`. A game-show wall of light bulbs (`FX["trivia"]["bulbs"]`, canvas, slow waves, fades out towards the title) with the game's pink brain in front (`.side-art`: large, right of the title, floating slowly; above the title on phones). Envato clips looked generic or like an AI advert, so none was used.
+- `TITLE_FIT` now also works without a video (trivia .60). `DAY` = the game's own day: the eyebrow says "National Trivia Day · January 4" from Dec 28 to Jan 4 by the visitor's date, then "New · Any day" without a rebuild.
+- `FEATURE`: trivia Jan 1-19, newyear now ends Dec 31. **Next: rebuild on January 20** for Valentine's (Sweetheart Showdown launches that day; its `status` is still "soon", change it to "scheduled" after her review).
+
 ## Season numbers (December 28, 2026)
 
 - GA, Nov 5 - Dec 28: 242 users. Nov 27 - Dec 28: 131 users, 150 sessions, 66 engaged; about 63 users look real, the rest are 0-second visits (Glenview, Boardman, Council Bluffs, San Jose, Beijing; mostly to /halloween/).
